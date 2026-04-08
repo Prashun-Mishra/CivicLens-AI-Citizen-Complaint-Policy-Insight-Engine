@@ -1,88 +1,187 @@
-# CivicLens AI – Citizen Complaint → Policy Insight Engine
+# CivicLens-AI-Citizen-Complaint-Policy-Insight-Engine
 
-A production-ready MERN stack application that transforms citizen complaints into actionable policy insights using AI, analytics, and geospatial intelligence.
+CivicLens AI is a full-stack smart city grievance platform where citizens submit civic complaints and authorities process them with AI-assisted prioritization, analytics, and policy insights.
 
-## 🚀 Features
+## Project Overview
 
-- **Citizen Portal**: Submit complaints (text/image/audio), track status
-- **Admin Dashboard**: Analytics, heatmaps, AI-generated insights
-- **AI Pipeline**: Complaint clustering, sentiment analysis, policy recommendations
-- **Authentication**: JWT-based with role-based access (Citizen/Admin/SuperAdmin)
-- **File Upload**: Support for images and audio descriptions
-- **Responsive UI**: Modern design with Tailwind CSS + ShadCN UI
+This project is built for major-project use cases:
+- complaint submission and tracking
+- role-based municipal workflow
+- admin monitoring and SLA governance
+- AI-based analysis for severity and sentiment
+- policy recommendation generation
 
-## 📦 Tech Stack
+## Core Features
+
+### Citizen Side
+- Register/Login using JWT authentication
+- File complaints with:
+  - title, category, description
+  - location and address
+  - optional images and optional audio
+- Track personal complaint status (`Pending`, `In Progress`, `Resolved`, `Rejected`)
+- View AI analysis and final approval information
+
+### Admin Side
+- Admin dashboard with:
+  - complaint list and status update actions
+  - severity and category breakdown
+  - sentiment overview
+  - SLA breach count
+- Department mapping by category:
+  - Road -> Public Works Department
+  - Water -> Water Supply Department
+  - Electricity -> Electricity Board
+  - Garbage -> Sanitation Department
+  - Other -> General Administration
+- Export dashboard report as PDF
+
+### SuperAdmin Side
+- Manage users and role updates (`Citizen`, `Admin`, `SuperAdmin`)
+
+## AI Workflow
+
+When a complaint is created, backend AI service performs:
+- sentiment analysis (score + label)
+- severity detection (keyword + sentiment based)
+- category suggestion
+- complaint clustering
+- urgency support signals
+
+For admin insights:
+- category-wise policy insight generation
+- OpenAI integration if API key is configured
+- automatic rule-based fallback when OpenAI is unavailable
+
+## Approval, Audit, and SLA
+
+Each complaint supports governance fields:
+- `assignedDepartment`
+- `slaDueAt`
+- `approvedBy`
+- `approvedAt`
+- `approvalNote`
+- `statusHistory` (full status-change trail)
+
+Final approval is captured when complaint is marked `Resolved` or `Rejected`.
+
+## Tech Stack
 
 ### Backend
-- Node.js + Express.js
-- MongoDB (Mongoose)
-- JWT Authentication
-- Multer (File uploads)
+- Node.js
+- Express.js
+- MongoDB + Mongoose
+- JWT
+- Multer
+- Sentiment
+- OpenAI SDK
+- Nodemailer (email hooks)
+- Twilio (SMS hooks)
 
 ### Frontend
-- React.js (Vite)
-- Tailwind CSS
-- ShadCN UI Components
+- React (Vite)
 - React Router
 - Axios
+- Tailwind CSS
+- Framer Motion
+- jsPDF + html2canvas (report export)
 
-## 🛠️ Setup Instructions
+## Folder Structure
 
-### Prerequisites
-- Node.js (v16+)
-- MongoDB (local or Atlas)
+- `server/` -> API, models, middleware, services
+- `client/` -> React app and UI pages
+- `API_DOCUMENTATION.md` -> API-level reference
+- `walkthrough.md` -> implementation walkthrough notes
 
-### Installation
+## Setup Instructions
 
-1. **Clone and Install Dependencies**
-   ```bash
-   npm install
-   cd server && npm install
-   cd ../client && npm install
-   ```
+### 1) Install Dependencies
 
-2. **Environment Variables**
-   Create `server/.env`:
-   ```
-   PORT=5000
-   MONGO_URI=mongodb://localhost:27017/civiclens
-   JWT_SECRET=your_secret_key_here
-   ```
+From project root:
 
-3. **Run the Application**
-   ```bash
-   # From root directory
-   npm run dev
-   ```
-   - Backend: http://localhost:5000
-   - Frontend: http://localhost:5173
+```bash
+npm install
+cd server && npm install
+cd ../client && npm install
+```
 
-## 📝 API Endpoints
+### 2) Configure Environment
 
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
+Create `server/.env`:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+OPENAI_API_KEY=optional_openai_key
+
+# Optional Notification Providers
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
+
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
+```
+
+### 3) Seed Demo Data (Optional but Recommended)
+
+```bash
+cd server
+npm run seed:users
+npm run seed:complaints
+```
+
+### 4) Run Application
+
+From root:
+
+```bash
+npm run dev
+```
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:5000`
+
+## Main API Endpoints
+
+### Auth
+- `POST /api/auth/register`
+- `POST /api/auth/login`
 
 ### Complaints
-- `POST /api/complaints` - Create complaint (Protected)
-- `GET /api/complaints` - Get all complaints (Protected)
-- `GET /api/complaints/my` - Get user's complaints (Protected)
+- `POST /api/complaints`
+- `GET /api/complaints`
+- `GET /api/complaints/my`
+- `GET /api/complaints/:id`
+- `PUT /api/complaints/:id/status`
+- `DELETE /api/complaints/:id`
 
-## 👥 User Roles
+### Admin
+- `GET /api/admin/stats`
+- `GET /api/admin/insights`
+- `GET /api/admin/insights/:category`
+- `GET /api/admin/users` (SuperAdmin)
+- `PUT /api/admin/users/:id/role` (SuperAdmin)
 
-1. **Citizen**: Submit and track complaints
-2. **Admin**: View analytics, heatmaps, manage complaints
-3. **SuperAdmin**: Platform administration
+## Roles and Responsibility
 
-## 🎨 Default Login Credentials
+- `Citizen`: raise complaints and track progress
+- `Admin`: process complaints, update status, resolve/reject cases
+- `SuperAdmin`: platform-level governance and user-role control
 
-Register via `/register` or create an admin user manually in MongoDB.
+## Production Notes
 
-## 📄 License
+- Add HTTPS in deployment
+- Restrict CORS to trusted domain
+- Configure SMTP/Twilio for live notifications
+- Rotate JWT/OpenAI credentials regularly
+- Keep `.env` and secrets out of git (already configured via `.gitignore`)
+
+## License
 
 ISC
-
-## 🙏 Acknowledgments
-
-Built with modern web technologies for smart city governance.
-# CivicLens-AI-Citizen-Complaint-Policy-Insight-Engine
