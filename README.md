@@ -93,6 +93,77 @@ Final approval is captured when complaint is marked `Resolved` or `Rejected`.
 - `API_DOCUMENTATION.md` -> API-level reference
 - `walkthrough.md` -> implementation walkthrough notes
 
+## Architecture
+
+### High-Level Architecture
+
+The platform follows a layered MERN architecture:
+
+- **Presentation Layer (React Client)**
+  - Citizen dashboard, admin dashboard, auth pages
+  - Calls backend APIs using JWT-authenticated requests
+- **Application Layer (Express API)**
+  - Route handling, validation, role-based access control
+  - Complaint workflow and admin actions
+- **Domain/Data Layer (MongoDB + Mongoose)**
+  - Collections for users and complaints
+  - Complaint lifecycle, SLA metadata, audit history
+- **Intelligence/Integration Layer**
+  - AI analysis service (sentiment, severity, category, clustering)
+  - Policy insight generation (OpenAI + fallback rules)
+  - Notification integration hooks (SMTP/Twilio)
+
+### Component Architecture
+
+```text
+[React Client]
+   |- Auth (Login/Register)
+   |- Citizen Dashboard
+   |- Admin Dashboard (Stats, Insights, Complaint Ops)
+   |- PDF Export
+        |
+        v
+[Express API]
+   |- Auth Routes + JWT Middleware
+   |- Complaint Routes + Controllers
+   |- Admin Routes + Controllers
+   |- AI Service
+   |- Notification Service
+        |
+        v
+[MongoDB]
+   |- Users
+   |- Complaints
+      |- statusHistory
+      |- SLA fields
+      |- approval metadata
+```
+
+### Request Flow (Complaint Lifecycle)
+
+```mermaid
+flowchart TD
+    A[Citizen submits complaint] --> B[POST /api/complaints]
+    B --> C[Auth middleware validates JWT]
+    C --> D[AI analysis service]
+    D --> E[Severity + Category + Sentiment + Cluster]
+    E --> F[Assign Department + Calculate SLA]
+    F --> G[Save complaint in MongoDB]
+    G --> H[Admin views in dashboard]
+    H --> I[Admin updates status]
+    I --> J[Append statusHistory + approval info]
+    J --> K[Citizen tracks updated status]
+```
+
+### Security Architecture
+
+- JWT-based stateless authentication
+- Role-based authorization:
+  - `Citizen` -> own complaint operations
+  - `Admin` -> complaint processing and insights
+  - `SuperAdmin` -> user role administration
+- Environment-based secret management (`.env`, ignored in git)
+
 ## Setup Instructions
 
 ### 1) Install Dependencies
